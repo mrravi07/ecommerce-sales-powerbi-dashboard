@@ -2,6 +2,8 @@
 
 An end-to-end, 4-page **Power BI Project (`.pbip`)** analyzing Indian E-Commerce sales, profitability, regional performance, payment mix, and customer retention across **500 orders** and **1,500 line items** (FY 2018).
 
+![E-Commerce Sales & Profitability Power BI Dashboard](assets/dashboard_preview.png)
+
 ## Executive Snapshot (FY 2018)
 
 | KPI | Value | Key Insight |
@@ -37,6 +39,8 @@ Built on a normalized **Star Schema** with zero nulls and zero unmatched foreign
 ## Repository Structure
 
 ```text
+├── assets/
+│   └── dashboard_preview.png                      # High-res 2400x1350 executive dashboard preview
 ├── PowerBI_Project/
 │   ├── Ecommerce_Sales_Dashboard.pbip             # Power BI Project entry point
 │   ├── Ecommerce_Sales_Dashboard.Report/          # Report pages, visuals, custom theme & SVG canvas
@@ -51,3 +55,8 @@ Built on a normalized **Star Schema** with zero nulls and zero unmatched foreign
 1. Clone this repository and open `PowerBI_Project/Ecommerce_Sales_Dashboard.pbip` in **Power BI Desktop**.
 2. Update the CSV paths under **Transform data → Data source settings** to point to your local `Orders.csv` and `Details.csv`.
 3. Click **Refresh** to load all 1,500 line items.
+
+---
+
+**Author:** Ravi Kumar Singh — Data Analyst & BI Developer  
+**Portfolio:** [mrravi07.vercel.app](https://mrravi07.vercel.app/) | **GitHub:** [@mrravi07](https://github.com/mrravi07)
