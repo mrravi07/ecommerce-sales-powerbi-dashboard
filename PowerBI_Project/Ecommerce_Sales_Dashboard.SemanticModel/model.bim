@@ -1,0 +1,375 @@
+{
+  "name": "Ecommerce_Sales_Dashboard",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "tables": [
+      {
+        "name": "Orders",
+        "columns": [
+          {
+            "name": "Order ID",
+            "dataType": "string",
+            "sourceColumn": "Order ID",
+            "isKey": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Order Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Order Date",
+            "formatString": "yyyy-mm-dd",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerName",
+            "dataType": "string",
+            "sourceColumn": "CustomerName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "State",
+            "dataType": "string",
+            "sourceColumn": "State",
+            "dataCategory": "StateOrProvince",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "City",
+            "dataType": "string",
+            "sourceColumn": "City",
+            "dataCategory": "City",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Orders-Partition",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\\\Users\\\\techr\\\\Desktop\\\\ALL PROJECT\\\\Power BI Projects\\\\RAVI ECOMMERCE SALES DASHBOARD\\\\Orders.csv\"),[Delimiter=\",\", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    TypedDate = Table.TransformColumnTypes(Promoted,{{\"Order Date\", type date}}, \"en-GB\"),",
+                "    Typed = Table.TransformColumnTypes(TypedDate,{{\"Order ID\", type text}, {\"CustomerName\", type text}, {\"State\", type text}, {\"City\", type text}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Details",
+        "columns": [
+          {
+            "name": "Order ID",
+            "dataType": "string",
+            "sourceColumn": "Order ID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Amount",
+            "dataType": "int64",
+            "sourceColumn": "Amount",
+            "formatString": "\u20b9#,##0",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "Profit",
+            "dataType": "int64",
+            "sourceColumn": "Profit",
+            "formatString": "\u20b9#,##0",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "Quantity",
+            "dataType": "int64",
+            "sourceColumn": "Quantity",
+            "formatString": "#,##0",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "Category",
+            "dataType": "string",
+            "sourceColumn": "Category",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Sub-Category",
+            "dataType": "string",
+            "sourceColumn": "Sub-Category",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PaymentMode",
+            "dataType": "string",
+            "sourceColumn": "PaymentMode",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Details-Partition",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\\\Users\\\\techr\\\\Desktop\\\\ALL PROJECT\\\\Power BI Projects\\\\RAVI ECOMMERCE SALES DASHBOARD\\\\Details.csv\"),[Delimiter=\",\", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Promoted,{{\"Order ID\", type text}, {\"Amount\", Int64.Type}, {\"Profit\", Int64.Type}, {\"Quantity\", Int64.Type}, {\"Category\", type text}, {\"Sub-Category\", type text}, {\"PaymentMode\", type text}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimDate",
+        "dataCategory": "Time",
+        "columns": [
+          {
+            "name": "Date",
+            "type": "calculatedTableColumn",
+            "dataType": "dateTime",
+            "isKey": true,
+            "sourceColumn": "[Date]",
+            "formatString": "yyyy-mm-dd",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Year",
+            "type": "calculatedTableColumn",
+            "dataType": "int64",
+            "sourceColumn": "[Year]",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quarter",
+            "type": "calculatedTableColumn",
+            "dataType": "string",
+            "sourceColumn": "[Quarter]",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthNum",
+            "type": "calculatedTableColumn",
+            "dataType": "int64",
+            "sourceColumn": "[MonthNum]",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthName",
+            "type": "calculatedTableColumn",
+            "dataType": "string",
+            "sourceColumn": "[MonthName]",
+            "sortByColumn": "MonthNum",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "YearMonth",
+            "type": "calculatedTableColumn",
+            "dataType": "string",
+            "sourceColumn": "[YearMonth]",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimDate-Partition",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": "ADDCOLUMNS(CALENDAR(DATE(2018,1,1), DATE(2018,12,31)), \"Year\", YEAR([Date]), \"Quarter\", \"Q\" & FORMAT([Date], \"Q\"), \"MonthNum\", MONTH([Date]), \"MonthName\", FORMAT([Date], \"MMM\"), \"YearMonth\", FORMAT([Date], \"YYYY-MM\"))"
+            }
+          }
+        ]
+      },
+      {
+        "name": "_Measures",
+        "columns": [
+          {
+            "name": "Placeholder",
+            "dataType": "int64",
+            "sourceColumn": "Placeholder",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Sales",
+            "expression": "SUM(Details[Amount])",
+            "formatString": "\u20b9#,##0",
+            "displayFolder": "01. Sales & Revenue"
+          },
+          {
+            "name": "Total Profit",
+            "expression": "SUM(Details[Profit])",
+            "formatString": "\u20b9#,##0",
+            "displayFolder": "01. Sales & Revenue"
+          },
+          {
+            "name": "Profit Margin %",
+            "expression": "DIVIDE([Total Profit], [Total Sales], 0)",
+            "formatString": "0.00%",
+            "displayFolder": "01. Sales & Revenue"
+          },
+          {
+            "name": "Total Orders",
+            "expression": "DISTINCTCOUNT(Details[Order ID])",
+            "formatString": "#,##0",
+            "displayFolder": "01. Sales & Revenue"
+          },
+          {
+            "name": "Total Quantity",
+            "expression": "SUM(Details[Quantity])",
+            "formatString": "#,##0",
+            "displayFolder": "01. Sales & Revenue"
+          },
+          {
+            "name": "Average Order Value",
+            "expression": "DIVIDE([Total Sales], [Total Orders], 0)",
+            "formatString": "\u20b9#,##0.00",
+            "displayFolder": "01. Sales & Revenue"
+          },
+          {
+            "name": "Avg Units per Order",
+            "expression": "DIVIDE([Total Quantity], [Total Orders], 0)",
+            "formatString": "0.0",
+            "displayFolder": "01. Sales & Revenue"
+          },
+          {
+            "name": "Sales Share %",
+            "expression": "DIVIDE([Total Sales], CALCULATE([Total Sales], ALLSELECTED(Details)), 0)",
+            "formatString": "0.0%",
+            "displayFolder": "01. Sales & Revenue"
+          },
+          {
+            "name": "Sales PM",
+            "expression": "CALCULATE([Total Sales], PREVIOUSMONTH(DimDate[Date]))",
+            "formatString": "\u20b9#,##0",
+            "displayFolder": "02. Time Intelligence"
+          },
+          {
+            "name": "Sales MoM %",
+            "expression": "DIVIDE([Total Sales] - [Sales PM], [Sales PM], 0)",
+            "formatString": "+0.0%;-0.0%;0.0%",
+            "displayFolder": "02. Time Intelligence"
+          },
+          {
+            "name": "Cumulative Sales YTD",
+            "expression": "TOTALYTD([Total Sales], DimDate[Date])",
+            "formatString": "\u20b9#,##0",
+            "displayFolder": "02. Time Intelligence"
+          },
+          {
+            "name": "Profitable Line Items",
+            "expression": "CALCULATE(COUNTROWS(Details), Details[Profit] > 0)",
+            "formatString": "#,##0",
+            "displayFolder": "03. Profitability & Risk"
+          },
+          {
+            "name": "Loss-Making Line Items",
+            "expression": "CALCULATE(COUNTROWS(Details), Details[Profit] < 0)",
+            "formatString": "#,##0",
+            "displayFolder": "03. Profitability & Risk"
+          },
+          {
+            "name": "Loss Rate %",
+            "expression": "DIVIDE([Loss-Making Line Items], COUNTROWS(Details), 0)",
+            "formatString": "0.0%",
+            "displayFolder": "03. Profitability & Risk"
+          },
+          {
+            "name": "Total Loss Amount",
+            "expression": "CALCULATE(SUM(Details[Profit]), Details[Profit] < 0)",
+            "formatString": "\u20b9#,##0",
+            "displayFolder": "03. Profitability & Risk"
+          },
+          {
+            "name": "Net Profit per Order",
+            "expression": "DIVIDE([Total Profit], [Total Orders], 0)",
+            "formatString": "\u20b9#,##0.00",
+            "displayFolder": "03. Profitability & Risk"
+          },
+          {
+            "name": "Unique Customers",
+            "expression": "DISTINCTCOUNT(Orders[CustomerName])",
+            "formatString": "#,##0",
+            "displayFolder": "04. Customers & Geo"
+          },
+          {
+            "name": "Repeat Customers",
+            "expression": "COUNTROWS(FILTER(VALUES(Orders[CustomerName]), CALCULATE(DISTINCTCOUNT(Orders[Order ID])) > 1))",
+            "formatString": "#,##0",
+            "displayFolder": "04. Customers & Geo"
+          },
+          {
+            "name": "Repeat Customer %",
+            "expression": "DIVIDE([Repeat Customers], [Unique Customers], 0)",
+            "formatString": "0.0%",
+            "displayFolder": "04. Customers & Geo"
+          },
+          {
+            "name": "Sales per Customer",
+            "expression": "DIVIDE([Total Sales], [Unique Customers], 0)",
+            "formatString": "\u20b9#,##0",
+            "displayFolder": "04. Customers & Geo"
+          },
+          {
+            "name": "Active States",
+            "expression": "DISTINCTCOUNT(Orders[State])",
+            "formatString": "#,##0",
+            "displayFolder": "04. Customers & Geo"
+          },
+          {
+            "name": "Active Cities",
+            "expression": "DISTINCTCOUNT(Orders[City])",
+            "formatString": "#,##0",
+            "displayFolder": "04. Customers & Geo"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "_Measures-Partition",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #table(type table [Placeholder = Int64.Type], {})",
+                "in",
+                "    Source"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Details_to_Orders",
+        "fromTable": "Details",
+        "fromColumn": "Order ID",
+        "toTable": "Orders",
+        "toColumn": "Order ID"
+      },
+      {
+        "name": "Orders_to_Date",
+        "fromTable": "Orders",
+        "fromColumn": "Order Date",
+        "toTable": "DimDate",
+        "toColumn": "Date"
+      }
+    ]
+  }
+}
